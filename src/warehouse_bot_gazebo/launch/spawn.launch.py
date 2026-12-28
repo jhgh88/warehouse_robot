@@ -17,7 +17,7 @@ def generate_launch_description():
     rsp_node = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
-        parameters=[{'robot_description': robot_desc_string}],
+        parameters=[{'robot_description': robot_desc_string,'use_sim_time': True,}],
         remappings=[
             ('/joint_states', '/world/empty/model/warehouse_bot/joint_state')
         ]
@@ -34,8 +34,29 @@ def generate_launch_description():
         output='screen',
     )
 
+    # 5. Bridge Gazebo topics to/from ROS 2 automatically
+    bridge_node = Node(
+        package='ros_gz_bridge',
+        executable='parameter_bridge',
+        arguments=[
+            '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
+            '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
+            '/model/warehouse_bot/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry',
+            '/model/warehouse_bot/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
+            '/world/empty/model/warehouse_bot/joint_state@sensor_msgs/msg/JointState[gz.msgs.Model',
+            '/world/empty/model/warehouse_bot/link/base_footprint/sensor/lidar_sensor/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
+        ],
+        remappings=[
+            ('/model/warehouse_bot/odometry', '/odom'),
+            ('/model/warehouse_bot/tf', '/tf'),
+            ('/world/empty/model/warehouse_bot/link/base_footprint/sensor/lidar_sensor/scan', '/scan'),
+        ],
+        output='screen',
+    )
+
     # 5. Add both nodes to the LaunchDescription and return it
     return LaunchDescription([
         rsp_node,
-        spawn_node
+        spawn_node,
+	bridge_node
     ])
