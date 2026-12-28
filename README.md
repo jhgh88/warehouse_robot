@@ -45,15 +45,10 @@ warehouse_ws/
 
 ## Setup
 
-Source your ROS 2 installation:
+Source your ROS 2 installation & Build the workspace:
 
 ```bash
 source /opt/ros/lyrical/setup.bash
-```
-
-Build the workspace:
-
-```bash
 cd ~/warehouse_ws
 colcon build --symlink-install
 source install/setup.bash
